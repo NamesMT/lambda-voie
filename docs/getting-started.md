@@ -1,4 +1,8 @@
-# Getting Started
+# Legacy setup
+
+::: warning Deprecated
+**Lambda Voie is deprecated.** Choose another routing engine for new projects and plan to migrate existing handlers. For AWS Lambda, we recommend [Hono](https://hono.dev/) with [hono-adapter-aws-lambda](https://github.com/NamesMT/hono-adapter-aws-lambda). [See the migration example](https://github.com/NamesMT/lambda-voie#migrating-an-http-handler).
+:::
 
 ## Features
 

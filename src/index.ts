@@ -16,6 +16,7 @@ export * from './logger'
 
 // TODO: maybe we should move base Router class to a new minimal not opinionated package?
 // TODO: consider patching and ship customized version of find-my-way instead of using too much type overriding.
+/** @deprecated Use another engine such as Hono with hono-adapter-aws-lambda. */
 export class Router<EventInterface extends HandlerEvent = HandlerEvent> {
   declare EventInterface: EventInterface
   declare RouteInterface: Route<EventInterface>
@@ -310,6 +311,7 @@ export class Router<EventInterface extends HandlerEvent = HandlerEvent> {
   }
 }
 
+/** @deprecated Use another engine such as Hono with hono-adapter-aws-lambda. */
 export class Voie<EventInterface extends HandlerEvent = HandlerEvent & VoieEventInterfaceAdapter> extends Router {
   declare EventInterface: EventInterface
   declare RouteInterface: Route<EventInterface>

@@ -1,4 +1,7 @@
-# Lambda Voie
+# Lambda Voie (deprecated)
+
+> [!WARNING]
+> **Lambda Voie is deprecated.** Choose another routing engine for new projects and plan to migrate existing handlers. For AWS Lambda, we recommend [Hono](https://hono.dev/) with [hono-adapter-aws-lambda](https://github.com/NamesMT/hono-adapter-aws-lambda).
 
 ![TypeScript](https://img.shields.io/badge/TYPESCRIPT-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
 ![AWS](https://img.shields.io/badge/AWS-%23FF9900.svg?style=for-the-badge&logo=amazon-aws&logoColor=white)
@@ -8,12 +11,25 @@
 [![Codecov][codecov-src]][codecov-href]
 [![License][license-src]][license-href]
 
-## Project archived  
-**Voie** was initially created to migrate some old projects to Typescript and a more modern router engine, aiming to be as effortlessly as possible, as well as a personal experience development *(also because there was no known good existing package that meets the needs at the time)*.  
-For newer projects, I recommend moving to `Hono` or Unjs's `Nitro`/`H3`.  
-While a fan of Unjs, currently I would prefer `Hono` because their documentation covers a lot more things, and their middleware + generics binding + RPC is really good, also things like lambda response stream + compression just work!
+## Migrating an HTTP handler
 
----
+```sh
+pnpm add hono hono-adapter-aws-lambda
+```
+
+```ts
+import { Hono } from 'hono'
+import { handle } from 'hono-adapter-aws-lambda'
+
+const app = new Hono()
+app.get('/hello/:name', c => c.json({ hello: c.req.param('name') }))
+
+export const handler = handle(app)
+```
+
+Port routes and middleware one at a time. Check status codes, headers, cookies and response bodies against your current Lambda event fixtures before switching traffic. For non-HTTP events, see the adapter's [trigger examples](https://github.com/NamesMT/hono-adapter-aws-lambda#examples).
+
+## Legacy documentation
 
 **Voie** (French word for "way/path/lane/route", English for... "Very Opinionated Itinerary Editor"?)  
 Nah, just a random word I came up for this package, haha.  

@@ -1,23 +1,15 @@
 ---
-# https://vitepress.dev/reference/default-theme-home-page
 layout: home
-title: Voie
-
+title: Lambda Voie (deprecated)
 hero:
-  name: "Voie"
-  text: "lambda-voie \nThe simple engine for AWS Lambda"
-  tagline: The "way" to AWS Lambda API
+  name: Lambda Voie
+  text: Deprecated
+  tagline: For AWS Lambda, we recommend Hono with hono-adapter-aws-lambda.
   actions:
     - theme: brand
-      text: Get Started!
+      text: Migrate to Hono
+      link: https://github.com/NamesMT/lambda-voie#migrating-an-http-handler
+    - theme: alt
+      text: Legacy setup
       link: /getting-started
-  image:
-    src: /lambda-voie.svg
-    alt: lambda-voie
-
-features:
-  - title: Fast & Clean
-    details: Powered by find-my-way, chainable syntax and developed from Typescript.
-  - title: Goodies-included
-    details: Aimed to ease your development experience, all the head-aching stuff like parametric route, query parameters, POST-body, and cookies parsing. response compression, cors are included in Voie.
 ---
