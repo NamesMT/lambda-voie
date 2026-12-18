@@ -19,9 +19,11 @@ export interface FMWRoute {
 
 export type Plugin<Instance extends Router<any>, PluginOptions = any> = (instance: Instance, options: PluginOptions) => any
 
+type AllOrNone<T> = RequireAllOrNone<T, keyof T>
+
 export type HandlerEvent =
   Record<any, any>
-  & RequireAllOrNone<{
+  & AllOrNone<{
     version: string
     routeKey: string
     rawPath: string
@@ -58,11 +60,11 @@ export type HandlerEvent =
     }
     isBase64Encoded: boolean
   }>
-  & RequireAllOrNone<{
+  & AllOrNone<{
     Records: HandlerEventRecord[]
   }>
 
-export type HandlerEventRecord = Record<any, any> & RequireAllOrNone<{
+export type HandlerEventRecord = Record<any, any> & AllOrNone<{
   eventVersion: string
   eventSource: string
   awsRegion: string

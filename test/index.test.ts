@@ -21,7 +21,7 @@ describe('main test', () => {
 
   const reInit = () => app = new Voie()
 
-  it('health check without plugins', () => {
+  it('health check without plugins', async () => {
     expect(app.route('GET', '/health', event => app.response(200, { message: 'halo', routeInfo: event.route })))
       .toBeTruthy()
 
@@ -29,7 +29,7 @@ describe('main test', () => {
     expect(handler = app.handle())
       .toBeTruthy()
 
-    expect(handler(fakeEvent('GET', '/health'), {} as any).then(_parseBody))
+    await expect(handler(fakeEvent('GET', '/health'), {} as any).then(_parseBody))
       .resolves.toMatchObject(
         { statusCode: 200, body: { message: 'halo', routeInfo: { path: '/health' } } },
       )
@@ -139,24 +139,24 @@ describe('main test', () => {
     })
 
     describe('defaultRoute tests', () => {
-      it('normal', () => {
+      it('normal', async () => {
         app.setDefaultRoute((event, context) => ({ event, context }))
-        expect(handler(fakeEvent('GET', '/testDR', { headers: { origin: 'test' } }), {} as any))
+        await expect(handler(fakeEvent('GET', '/testDR', { headers: { origin: 'test' } }), {} as any))
           .resolves.toEqual(expect.objectContaining({ event: expect.any(Object) }))
       })
 
-      it('passthrough', () => {
+      it('passthrough', async () => {
         app.setDefaultRoute((event, context) => ({ event, context }), true)
-        expect(handler(fakeEvent('GET', '/testDR', { headers: { origin: 'test' } }), { contextTest: 'halo' } as any))
+        await expect(handler(fakeEvent('GET', '/testDR', { headers: { origin: 'test' } }), { contextTest: 'halo' } as any))
           .resolves.toEqual({
             event: expect.objectContaining({ rawPath: '/testDR', requestContext: { http: { method: 'GET' } } }),
             context: expect.objectContaining({ contextTest: 'halo' }),
           })
       })
 
-      it('reset', () => {
+      it('reset', async () => {
         app.setDefaultRoute((event, context) => ({ reset: true }))
-        expect(handler(fakeEvent('GET', '/testDR', { headers: { origin: 'test' } }), { contextTest: 'halo' } as any))
+        await expect(handler(fakeEvent('GET', '/testDR', { headers: { origin: 'test' } }), { contextTest: 'halo' } as any))
           .resolves.toEqual({
             reset: true,
           })
@@ -164,7 +164,7 @@ describe('main test', () => {
     })
 
     describe('event routes', () => {
-      it('named return', () => {
+      it('named return', async () => {
         expect(app.eventRoute('testSource', 'named', () => ({
           code: 1,
         })))
@@ -175,20 +175,20 @@ describe('main test', () => {
         })))
           .toBeTruthy()
 
-        expect(handler({ eventSource: 'testSource' }, {} as any))
+        await expect(handler({ eventSource: 'testSource' }, {} as any))
           .resolves.toStrictEqual({
             named: { code: 1 },
             named2: { code: 2 },
           })
 
-        expect(handler({ eventSource: 'testSource3' }, {} as any).then(decodeResponse))
+        await expect(handler({ eventSource: 'testSource3' }, {} as any).then(decodeResponse))
           .resolves.toMatchObject({
             body: { message: 'Empty route lookup' },
             statusCode: 500,
           })
       })
 
-      it('$ root return', () => {
+      it('$ root return', async () => {
         expect(app.eventRoute('testSourceRoot', 'named', () => ({
           code: 1,
         })))
@@ -199,62 +199,62 @@ describe('main test', () => {
         })))
           .toBeTruthy()
 
-        expect(handler({ eventSource: 'testSourceRoot' }, {} as any))
+        await expect(handler({ eventSource: 'testSourceRoot' }, {} as any))
           .resolves.toStrictEqual({ code: 2 })
 
         expect(app.eventRoute('testSourceRootString', '$', () => ('hello')))
           .toBeTruthy()
 
-        expect(handler({ eventSource: 'testSourceRootString' }, {} as any))
+        await expect(handler({ eventSource: 'testSourceRootString' }, {} as any))
           .resolves.toBe('hello')
       })
     })
 
     describe('normal routes', () => {
-      it('do OPTIONS /compressed', () => {
-        expect(handler(fakeEvent('OPTIONS', '/compressed', { headers: { origin: 'test' } }), {} as any))
+      it('do OPTIONS /compressed', async () => {
+        await expect(handler(fakeEvent('OPTIONS', '/compressed', { headers: { origin: 'test' } }), {} as any))
           .resolves.toMatchObject(
             { statusCode: 204, headers: ({ 'Access-Control-Allow-Credentials': true, 'Access-Control-Allow-Origin': 'test' }) },
           )
       })
 
-      it('do GET /compressed and cors', () => {
-        expect(handler(fakeEvent('GET', '/compressed', { headers: { 'accept-encoding': 'br', 'origin': 'test' } }), {} as any))
+      it('do GET /compressed and cors', async () => {
+        await expect(handler(fakeEvent('GET', '/compressed', { headers: { 'accept-encoding': 'br', 'origin': 'test' } }), {} as any))
           .resolves.toMatchObject(
             { statusCode: 200, isBase64Encoded: true, headers: ({ 'Access-Control-Allow-Credentials': true, 'Access-Control-Allow-Origin': 'test' }) },
           )
       })
 
-      it('do GET /compressed, decodeResponse', () => {
-        expect(handler(fakeEvent('GET', '/compressed', { headers: { 'accept-encoding': 'br' } }), {} as any).then(decodeResponse))
+      it('do GET /compressed, decodeResponse', async () => {
+        await expect(handler(fakeEvent('GET', '/compressed', { headers: { 'accept-encoding': 'br' } }), {} as any).then(decodeResponse))
           .resolves.toMatchObject(
             { body: { message: 'Success', luckyNumber: 69 } },
           )
       })
 
-      it('do GET /params with searchParams', () => {
-        expect(handler(fakeEvent('GET', '/params', { rawQueryString: 'hola=333' }), {} as any))
+      it('do GET /params with searchParams', async () => {
+        await expect(handler(fakeEvent('GET', '/params', { rawQueryString: 'hola=333' }), {} as any))
           .resolves.toEqual(
             { statusCode: 200, body: 'Success', params: { hola: '333' } },
           )
       })
 
-      it('do GET /params with postBody', () => {
-        expect(handler(fakeEvent('GET', '/params', { body: { hola: 444 } }), {} as any))
+      it('do GET /params with postBody', async () => {
+        await expect(handler(fakeEvent('GET', '/params', { body: { hola: 444 } }), {} as any))
           .resolves.toEqual(
             { statusCode: 200, body: 'Success', params: { hola: 444 } },
           )
       })
 
-      it('do GET /params/:parametric', () => {
-        expect(handler(fakeEvent('GET', '/params/working'), {} as any))
+      it('do GET /params/:parametric', async () => {
+        await expect(handler(fakeEvent('GET', '/params/working'), {} as any))
           .resolves.toEqual(
             { statusCode: 200, body: 'Success', params: { parametric: 'working' } },
           )
       })
 
-      it('do GET /params/:parametric with searchParams and postBody', () => {
-        expect(handler(fakeEvent('GET', '/params/working', {
+      it('do GET /params/:parametric with searchParams and postBody', async () => {
+        await expect(handler(fakeEvent('GET', '/params/working', {
           rawQueryString: 'hola=333&qs',
           body: { pb: true, hola: 444, parametric: 'shouldBeOverridden' },
         }), {} as any))
@@ -263,20 +263,20 @@ describe('main test', () => {
           )
       })
 
-      it('do GET /before-middleware', () => {
-        expect(handler(fakeEvent('GET', '/before-middleware'), {} as any))
+      it('do GET /before-middleware', async () => {
+        await expect(handler(fakeEvent('GET', '/before-middleware'), {} as any))
           .resolves.toEqual(
             { statusCode: 200, body: 'Success', itWorks: true },
           )
       })
 
-      it('do GET /after-middleware', () => {
-        expect(handler(fakeEvent('GET', '/after-middleware'), {} as any))
+      it('do GET /after-middleware', async () => {
+        await expect(handler(fakeEvent('GET', '/after-middleware'), {} as any))
           .resolves.toEqual(false)
       })
 
-      it('do GET /after-middleware2', () => {
-        expect(handler(fakeEvent('GET', '/after-middleware2'), {} as any))
+      it('do GET /after-middleware2', async () => {
+        await expect(handler(fakeEvent('GET', '/after-middleware2'), {} as any))
           .resolves.toEqual(
             { statusCode: 200, body: 'Success', itWorks: 'abracadabra' },
           )

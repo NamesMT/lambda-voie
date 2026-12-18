@@ -108,33 +108,31 @@ export function compress(data: any, options: { response?: HandlerResponse, accep
 
   const inputData = () => Buffer.isBuffer(data) || typeof data === 'string' ? data : JSON.stringify(data)
 
-  let result: { encoding: string, data: Buffer } | undefined
-
-  if (acceptEncoding.includes('*') || acceptEncoding.includes('br')) {
-    result = {
-      encoding: 'br',
-      data: brotliCompressSync(inputData(), { params: { [zlibConstants.BROTLI_PARAM_QUALITY]: level } }),
-    }
+  const weights = new Map<string, number>()
+  for (const token of acceptEncoding.toLowerCase().split(',')) {
+    const [name, quality] = token.split(';').map(value => value.trim())
+    const match = quality?.match(/^q=(0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/)
+    weights.set(name, quality === undefined ? 1 : Number(match?.[1] ?? 0))
   }
 
-  if (acceptEncoding.includes('gzip')) {
-    result = {
-      encoding: 'gzip',
-      data: gzipSync(inputData(), { level }),
-    }
+  const wildcard = weights.get('*') ?? 0
+  const br = weights.get('br') ?? wildcard
+  const gzip = weights.get('gzip') ?? wildcard
+  if (Math.max(br, gzip) === 0 || (weights.get('identity') ?? 0) > Math.max(br, gzip))
+    throw new Error(`Unknown 'accept-encoding': '${acceptEncoding}'`)
+
+  // Keep the existing gzip preference on explicit ties and Brotli for a wildcard.
+  const useGzip = gzip > br || (gzip === br && weights.has('gzip'))
+  const result = useGzip
+    ? { encoding: 'gzip', data: gzipSync(inputData(), { level }) }
+    : { encoding: 'br', data: brotliCompressSync(inputData(), { params: { [zlibConstants.BROTLI_PARAM_QUALITY]: level } }) }
+
+  if (response) {
+    objectSet(response, 'headers.Content-Encoding', result.encoding)
+    response.body = result.data.toString('base64')
+    response.isBase64Encoded = true
   }
-
-  if (result) {
-    if (response) {
-      objectSet(response, 'headers.Content-Encoding', result.encoding)
-      response.body = result.data.toString('base64')
-      response.isBase64Encoded = true
-    }
-
-    return result
-  }
-
-  throw new Error(`Unknown 'accept-encoding': '${acceptEncoding}'`)
+  return result
 }
 
 export function decompress(compressedData: string | Buffer, options: { contentEncoding: string }) {

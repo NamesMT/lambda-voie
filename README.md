@@ -29,11 +29,13 @@ Nah, just a random word I came up for this package, haha.
     - **{** **method**, **path**, **params:** *postBody*+searchParams+[parametricRoute](https://github.com/delvedor/find-my-way#supported-path-formats), ***cookies*** **}**
       - *postBody*: event.body is automatically parsed and added to params if is object type
       - ***cookies***: event.cookies will be parsed to Record type if exists, can be undefined.
-  - **response(statusCode, body, options):** with support for `compress`
+  - **response(statusCode, body, options):** set `compress` to negotiate gzip or Brotli. Explicit quality weights take precedence over wildcards. An encoding with `q=0` is never selected.
   - **plugins**:
     - **cors**: app.use(cors, { routes: ['/corsEnabledPath/*', 'someAPI'] })
 
 ## Usage
+
+This checkout requires Node.js 20 or later for the router. Use Node.js 22 or 24 to run the development tools.
 
 ### Install package:
 

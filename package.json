@@ -2,7 +2,7 @@
   "name": "lambda-voie",
   "type": "module",
   "version": "0.13.4",
-  "packageManager": "pnpm@8.15.1",
+  "packageManager": "pnpm@10.11.0",
   "description": "Routing/middleware engine for AWS Lambda",
   "author": "NamesMT <dangquoctrung123@gmail.com>",
   "license": "MIT",
@@ -43,7 +43,7 @@
     "dist"
   ],
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   },
   "scripts": {
     "start": "NODE_ENV=dev tsx src/index.ts",
@@ -66,10 +66,10 @@
   },
   "dependencies": {
     "@namesmt/utils": "^0.2.4",
-    "defu": "^6.1.4",
+    "defu": "^6.1.7",
     "destr": "^2.0.2",
     "filter-obj": "^5.1.0",
-    "find-my-way": "^8.1.0",
+    "find-my-way": "^9.10.2",
     "pino": "8.16.2",
     "pino-lambda": "^4.4.0",
     "readable-http-codes": "^1.1.1",
@@ -80,7 +80,7 @@
     "@antfu/eslint-config": "^2.6.4",
     "@types/node": "^20.11.16",
     "@unocss/eslint-plugin": "^0.58.5",
-    "@vitest/coverage-v8": "^1.2.2",
+    "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^8.56.0",
     "lint-staged": "^15.2.1",
     "pino-pretty": "^10.3.1",
@@ -88,13 +88,19 @@
     "tsx": "^4.7.0",
     "typescript": "^5.3.3",
     "unbuild": "^2.0.0",
-    "vitepress": "1.0.0-rc.32",
-    "vitest": "^1.2.2"
+    "vitepress": "^1.6.4",
+    "vitest": "^4.1.12"
   },
   "pnpm": {
     "overrides": {
-      "hasown": "npm:@nolyfill/hasown@latest"
-    }
+      "cross-spawn@7": "^7.1.2",
+      "hasown": "npm:@nolyfill/hasown@latest",
+      "vite": "^6.4.6"
+    },
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "simple-git-hooks"
+    ]
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm lint-staged"
